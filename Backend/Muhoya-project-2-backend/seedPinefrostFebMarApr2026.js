@@ -1,0 +1,432 @@
+const db = require('./config/database');
+
+// ─── SERVICE DATA FROM PINEFROST PROFIT SHEET: FEB, MAR, APR 2026 ────────────
+
+const services = [
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // FEBRUARY 2026
+  // ════════════════════════════════════════════════════════════════════════════
+
+  // Feb 6 - KCR 179N (Stephen, Isuzu D-Max)
+  {
+    date: '2026-02-06',
+    vehicle_reg: 'KCR 179N',
+    driver: 'STEPHEN',
+    vehicle_type: 'ISUZU D-MAX',
+    description: 'Brake light wiring, wheel alignment, brake pads, disc skimming, leaf spring bushes, and labour',
+    items: [
+      { name: 'BRAKE LIGHT BULB WIRING',          type: 'labour', quantity: 1, buying: 200,  selling: 1500 },
+      { name: 'WHEEL ALIGNMENT',                   type: 'labour', quantity: 1, buying: 0,    selling: 1500 },
+      { name: 'SET FRONT BRAKE PADS',              type: 'part',   quantity: 1, buying: 2500, selling: 3750 },
+      { name: 'FRONT BRAKE DISC SKIMMING',         type: 'labour', quantity: 1, buying: 900,  selling: 2500 },
+      { name: 'SERVICE AND ADJUST REAR BRAKES',    type: 'labour', quantity: 1, buying: 0,    selling: 600  },
+      { name: 'CENTER BOLT',                       type: 'part',   quantity: 1, buying: 0,    selling: 300  },
+      { name: 'HORN PIN',                          type: 'part',   quantity: 1, buying: 0,    selling: 1500 },
+      { name: 'TWO METAL LEAF SPRING BUSHES',      type: 'part',   quantity: 2, buying: 0,    selling: 2400 },
+      { name: 'FOUR RUBBER LEAF SPRING BUSHES',    type: 'part',   quantity: 4, buying: 0,    selling: 1400 },
+      { name: 'TRANSPORT',                         type: 'labour', quantity: 2, buying: 200,  selling: 0    },
+      { name: 'LABOUR CHARGE',                     type: 'labour', quantity: 1, buying: 0,    selling: 2000 },
+    ]
+  },
+
+  // Feb 16 - KDT 476Q (Jackson, Probox New)
+  {
+    date: '2026-02-16',
+    vehicle_reg: 'KDT 476Q',
+    driver: 'JACKSON',
+    vehicle_type: 'PROBOX NEW',
+    description: 'Engine oil change, filters, rear brake service, and labour',
+    items: [
+      { name: 'TOYOTA ENGINE OIL',              type: 'part',   quantity: 4, buying: 2038.5, selling: 2600 },
+      { name: 'ENGINE OIL FILTER',              type: 'part',   quantity: 1, buying: 200,    selling: 820  },
+      { name: 'ENGINE AIR FILTER',              type: 'part',   quantity: 1, buying: 160,    selling: 730  },
+      { name: 'SERVICE AND ADJUST REAR BRAKES', type: 'labour', quantity: 1, buying: 0,      selling: 600  },
+      { name: 'LABOUR CHARGE',                  type: 'labour', quantity: 1, buying: 0,      selling: 500  },
+    ]
+  },
+
+  // Feb 18 - KCZ 083Z (Geoffrey, Isuzu NQR)
+  {
+    date: '2026-02-18',
+    vehicle_reg: 'KCZ 083Z',
+    driver: 'GEOFFREY',
+    vehicle_type: 'ISUZU NQR',
+    description: 'Horn repair',
+    items: [
+      { name: 'HORN REPAIR', type: 'labour', quantity: 1, buying: 200, selling: 1000 },
+    ]
+  },
+
+  // Feb 21 - KDG 826N (James, Toyota Hiace 9L)
+  {
+    date: '2026-02-21',
+    vehicle_reg: 'KDG 826N',
+    driver: 'JAMES',
+    vehicle_type: 'TOYOTA HIACE 9L',
+    description: 'Rear L.H.S half shaft, front R.H.S wheel bearing, press work, and labour',
+    items: [
+      { name: 'REAR L.H.S HALF SHAFT',         type: 'part',   quantity: 1, buying: 7500, selling: 13500 },
+      { name: 'FRONT R.H.S WHEEL BEARING',      type: 'part',   quantity: 1, buying: 2600, selling: 4400  },
+      { name: 'PRESS WORK',                     type: 'labour', quantity: 1, buying: 700,  selling: 1200  },
+      { name: 'TRANSPORT',                      type: 'labour', quantity: 1, buying: 100,  selling: 0     },
+      { name: 'LABOUR CHARGE',                  type: 'labour', quantity: 1, buying: 0,    selling: 2000  },
+    ]
+  },
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // MARCH 2026
+  // ════════════════════════════════════════════════════════════════════════════
+
+  // Mar 2 - KDT 476Q (Jackson, Probox New)
+  {
+    date: '2026-03-02',
+    vehicle_reg: 'KDT 476Q',
+    driver: 'JACKSON',
+    vehicle_type: 'PROBOX NEW',
+    description: 'Fitting of new tyres and wheel balancing',
+    items: [
+      { name: 'FITTING OF NEW TYRES', type: 'labour', quantity: 2, buying: 400, selling: 400  },
+      { name: 'WHEEL BALANCING',      type: 'labour', quantity: 2, buying: 400, selling: 1000 },
+    ]
+  },
+
+  // Mar 4 - KCR 179N (Stephen, Isuzu D-Max)
+  {
+    date: '2026-03-04',
+    vehicle_reg: 'KCR 179N',
+    driver: 'STEPHEN',
+    vehicle_type: 'ISUZU D-MAX',
+    description: 'Diesel engine oil change, filters, brake linings, rack ends, gearbox seal, and labour',
+    items: [
+      { name: 'DIESEL SHELL ENGINE OIL',  type: 'part',   quantity: 7, buying: 3640, selling: 6000 },
+      { name: 'OIL FILTER',               type: 'part',   quantity: 1, buying: 450,  selling: 750  },
+      { name: 'FUEL FILTER',              type: 'part',   quantity: 1, buying: 250,  selling: 1300 },
+      { name: 'AIR FILTER',               type: 'part',   quantity: 1, buying: 750,  selling: 1250 },
+      { name: 'SET REAR BRAKE LININGS',   type: 'part',   quantity: 1, buying: 0,    selling: 4850 },
+      { name: 'SET RACK ENDS',            type: 'part',   quantity: 1, buying: 0,    selling: 4250 },
+      { name: 'REAR GEARBOX SHAFT SEAL',  type: 'part',   quantity: 1, buying: 0,    selling: 5900 },
+      { name: 'LABOUR CHARGE',            type: 'labour', quantity: 3, buying: 0,    selling: 1500 },
+    ]
+  },
+
+  // Mar 16 - KDP 653X (Anthony, FAW Lorry)
+  {
+    date: '2026-03-16',
+    vehicle_reg: 'KDP 653X',
+    driver: 'ANTHONY',
+    vehicle_type: 'FAW LORRY',
+    description: 'Diesel engine oil change, filters, water separator, air cleaner, rear brake service, and labour',
+    items: [
+      { name: 'TOYOTA DIESEL ENGINE OIL',       type: 'part',   quantity: 5.5, buying: 2798.95, selling: 5440 },
+      { name: 'ENGINE OIL FILTER',              type: 'part',   quantity: 1,   buying: 1500,    selling: 1950 },
+      { name: 'DIESEL FILTER',                  type: 'part',   quantity: 1,   buying: 1500,    selling: 1950 },
+      { name: 'WATER SEPERATOR',                type: 'part',   quantity: 1,   buying: 3000,    selling: 3880 },
+      { name: 'AIR CLEANER',                    type: 'part',   quantity: 1,   buying: 4200,    selling: 5450 },
+      { name: 'SERVICE AND ADJUST REAR BRAKES', type: 'labour', quantity: 1,   buying: 0,       selling: 800  },
+      { name: 'LABOUR CHARGE',                  type: 'labour', quantity: 1,   buying: 0,       selling: 800  },
+    ]
+  },
+
+  // Mar 31 - KDG 826N (Toyota Hiace 9L) — brake pads, arm bushes, alignment
+  {
+    date: '2026-03-31',
+    vehicle_reg: 'KDG 826N',
+    driver: 'PINEFROST DRIVER',
+    vehicle_type: 'TOYOTA HIACE 9L',
+    description: 'Front brake pads, lower arm bushes, press work, wheel alignment, camber, and labour',
+    items: [
+      { name: 'SET FRONT BRAKE PADS',   type: 'part',   quantity: 1, buying: 1334, selling: 1950  },
+      { name: 'SET LOWER ARM BUSHES',   type: 'part',   quantity: 1, buying: 4000, selling: 13600 },
+      { name: 'PRESS WORK',             type: 'labour', quantity: 1, buying: 800,  selling: 1700  },
+      { name: 'WHEEL ALIGNMENT',        type: 'labour', quantity: 1, buying: 2000, selling: 2500  },
+      { name: 'CAMBER',                 type: 'labour', quantity: 1, buying: 500,  selling: 1000  },
+      { name: 'LABOUR CHARGE',          type: 'labour', quantity: 1, buying: 0,    selling: 1500  },
+    ]
+  },
+
+  // ════════════════════════════════════════════════════════════════════════════
+  // APRIL 2026
+  // ════════════════════════════════════════════════════════════════════════════
+
+  // Apr 27 - KDG 826N (Stephen, Toyota Hiace 9L)
+  {
+    date: '2026-04-27',
+    vehicle_reg: 'KDG 826N',
+    driver: 'STEPHEN',
+    vehicle_type: 'TOYOTA HIACE 9L',
+    description: 'Engine oil change, oil filter, fuel filter, air cleaner, rear brake service, and labour',
+    items: [
+      { name: 'TOYOTA ENGINE OIL',              type: 'part',   quantity: 7.5, buying: 3795.9, selling: 6000 },
+      { name: 'ENGINE OIL FILTER',              type: 'part',   quantity: 1,   buying: 165,    selling: 750  },
+      { name: 'ENGINE FUEL FILTER',             type: 'part',   quantity: 1,   buying: 250,    selling: 850  },
+      { name: 'ENGINE AIR CLEANER',             type: 'part',   quantity: 1,   buying: 850,    selling: 1000 },
+      { name: 'SERVICE AND ADJUST REAR BRAKES', type: 'labour', quantity: 1,   buying: 0,      selling: 650  },
+      { name: 'LABOUR CHARGE',                  type: 'labour', quantity: 1,   buying: 0,      selling: 1000 },
+    ]
+  },
+
+  // Apr 29 - KDG 797L (Ken, Toyota Hiace 7L) — panel beating and repainting
+  {
+    date: '2026-04-29',
+    vehicle_reg: 'KDG 797L',
+    driver: 'KEN',
+    vehicle_type: 'TOYOTA HIACE 7L',
+    description: 'Panel beating, full body repainting, headlight lens, chevrons, and reflectors',
+    items: [
+      { name: 'PANEL BEATING',              type: 'labour', quantity: 1, buying: 20000, selling: 28250 },
+      { name: 'REPAINTING OF WHOLE BODY',   type: 'labour', quantity: 1, buying: 20000, selling: 34000 },
+      { name: 'REAR R.H.S HEADLIGHT LENS',  type: 'part',   quantity: 1, buying: 800,   selling: 1450  },
+      { name: 'SET REAR CHEVRONS',          type: 'part',   quantity: 1, buying: 200,   selling: 800   },
+      { name: 'SET RED REFLECTORS',         type: 'part',   quantity: 1, buying: 50,    selling: 250   },
+      { name: 'SET WHITE REFLECTORS',       type: 'part',   quantity: 1, buying: 50,    selling: 250   },
+    ]
+  },
+];
+
+// ─── CLEANUP ──────────────────────────────────────────────────────────────────
+
+async function cleanupPinefrostFebMarApr2026(organizationId) {
+  console.log('\n🧹 Cleaning up existing Pinefrost Feb/Mar/Apr 2026 services...\n');
+
+  try {
+    const vehiclesResult = await db.query(
+      `SELECT id, registration_number FROM vehicles WHERE organization_id = $1`,
+      [organizationId]
+    );
+
+    if (vehiclesResult.rows.length === 0) {
+      console.log('   No vehicles found for cleanup.');
+      return { servicesDeleted: 0, partsRestored: 0 };
+    }
+
+    const vehicleIds = vehiclesResult.rows.map(v => v.id);
+
+    const servicesResult = await db.query(`
+      SELECT id FROM service_records
+      WHERE vehicle_id = ANY($1::int[])
+        AND service_date >= '2026-02-01'
+        AND service_date < '2026-05-01'
+    `, [vehicleIds]);
+
+    if (servicesResult.rows.length === 0) {
+      console.log('   No Feb-Apr 2026 services found for cleanup.');
+      return { servicesDeleted: 0, partsRestored: 0 };
+    }
+
+    const serviceIds = servicesResult.rows.map(s => s.id);
+
+    const partsResult = await db.query(`
+      SELECT sp.part_id, SUM(CEIL(sp.quantity)) as total_quantity
+      FROM service_parts sp
+      WHERE sp.service_id = ANY($1::int[])
+      GROUP BY sp.part_id
+    `, [serviceIds]);
+
+    let partsRestored = 0;
+    for (const row of partsResult.rows) {
+      await db.query(
+        `UPDATE parts SET stock_quantity = stock_quantity + $1 WHERE id = $2`,
+        [row.total_quantity, row.part_id]
+      );
+      partsRestored++;
+    }
+
+    await db.query(`DELETE FROM service_parts WHERE service_id = ANY($1::int[])`, [serviceIds]);
+
+    const deleteResult = await db.query(
+      `DELETE FROM service_records WHERE id = ANY($1::int[])`,
+      [serviceIds]
+    );
+
+    console.log(`   ✅ Deleted ${deleteResult.rowCount} services`);
+    console.log(`   ✅ Restored stock for ${partsRestored} parts`);
+
+    return { servicesDeleted: deleteResult.rowCount, partsRestored };
+
+  } catch (error) {
+    console.error('   ❌ Cleanup error:', error.message);
+    throw error;
+  }
+}
+
+// ─── MAIN ─────────────────────────────────────────────────────────────────────
+
+async function seedPinefrostFebMarApr2026() {
+  console.log('🌱 Seeding Pine Frost February, March & April 2026 Services');
+  console.log('='.repeat(70));
+
+  try {
+    console.log('\n🔌 Waking up database connection...');
+    await db.wakeUpDatabase(5);
+
+    // 1. Find Pine Frost organization
+    console.log('\n1️⃣  Finding Pine Frost organization...\n');
+    const orgResult = await db.query(
+      `SELECT id, name FROM organizations WHERE LOWER(name) = LOWER($1)`,
+      ['PINE FROST']
+    );
+
+    if (orgResult.rows.length === 0) {
+      console.log('❌ Pine Frost organization not found. Please run the base seed first.');
+      return;
+    }
+
+    const organization = orgResult.rows[0];
+    console.log(`✅ Found: ${organization.name} (ID: ${organization.id})`);
+
+    // 2. Cleanup existing Feb-Apr 2026 services
+    const cleanup = await cleanupPinefrostFebMarApr2026(organization.id);
+
+    let successCount = 0;
+    let skippedCount = 0;
+
+    // 3. Process each service
+    for (let i = 0; i < services.length; i++) {
+      const serviceData = services[i];
+      console.log(`\n${'='.repeat(70)}`);
+      console.log(`SERVICE ${i + 1} of ${services.length}: ${serviceData.vehicle_reg} - ${serviceData.date}`);
+      console.log('='.repeat(70));
+
+      // Find or create vehicle
+      let vehicleResult = await db.query(
+        `SELECT id FROM vehicles WHERE registration_number = $1`,
+        [serviceData.vehicle_reg]
+      );
+
+      let vehicleId;
+      if (vehicleResult.rows.length === 0) {
+        console.log(`   Creating vehicle: ${serviceData.vehicle_reg}...`);
+        const newVehicle = await db.query(`
+          INSERT INTO vehicles (registration_number, make_model, vehicle_type, organization_id)
+          VALUES ($1, $2, $3, $4) RETURNING id
+        `, [serviceData.vehicle_reg, serviceData.vehicle_type, 'Vehicle', organization.id]);
+        vehicleId = newVehicle.rows[0].id;
+        console.log(`   ✅ Created vehicle (ID: ${vehicleId})`);
+      } else {
+        vehicleId = vehicleResult.rows[0].id;
+        console.log(`   ✅ Found vehicle (ID: ${vehicleId})`);
+      }
+
+      // Check for duplicate
+      const existingService = await db.query(
+        `SELECT id FROM service_records WHERE vehicle_id = $1 AND service_date = $2`,
+        [vehicleId, serviceData.date]
+      );
+
+      if (existingService.rows.length > 0) {
+        console.log(`   ⚠️  Service already exists — SKIPPING`);
+        skippedCount++;
+        continue;
+      }
+
+      // Calculate totals
+      const partsItems  = serviceData.items.filter(item => item.type === 'part');
+      const labourItems = serviceData.items.filter(item => item.type === 'labour');
+
+      const partsCost  = partsItems.reduce((sum, item)  => sum + ((item.selling || 0) * item.quantity), 0);
+      const labourCost = labourItems.reduce((sum, item) => sum + ((item.selling || 0) * item.quantity), 0);
+      const totalAmount = partsCost + labourCost;
+
+      console.log(`   Parts:  KES ${partsCost.toLocaleString()}`);
+      console.log(`   Labour: KES ${labourCost.toLocaleString()}`);
+      console.log(`   Total:  KES ${totalAmount.toLocaleString()}`);
+
+      // Upsert parts
+      const partIds = {};
+      for (const item of partsItems) {
+        let partResult = await db.query(
+          `SELECT id, stock_quantity FROM parts WHERE UPPER(part_name) = UPPER($1)`,
+          [item.name]
+        );
+
+        let partId;
+        const stockQty = Math.ceil(item.quantity);
+
+        if (partResult.rows.length === 0) {
+          const newPart = await db.query(`
+            INSERT INTO parts (part_name, part_code, stock_quantity, reorder_level, buying_price, selling_price_min, selling_price_max)
+            VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id
+          `, [
+            item.name,
+            `PNF-${item.name.substring(0, 3).toUpperCase()}-${Date.now()}`,
+            stockQty,
+            5,
+            item.buying,
+            item.selling || 0,
+            item.selling || 0,
+          ]);
+          partId = newPart.rows[0].id;
+          console.log(`   ✅ Created part: ${item.name}`);
+        } else {
+          partId = partResult.rows[0].id;
+          const currentStock = parseInt(partResult.rows[0].stock_quantity) || 0;
+          await db.query(
+            `UPDATE parts SET stock_quantity = $1 WHERE id = $2`,
+            [currentStock + stockQty, partId]
+          );
+          console.log(`   ✅ Found part: ${item.name}`);
+        }
+        partIds[item.name] = partId;
+      }
+
+      // Create service record
+      const serviceResult = await db.query(`
+        INSERT INTO service_records (vehicle_id, service_date, description, labour_cost, parts_total, total_amount, status, payment_method, mechanic_name)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id
+      `, [
+        vehicleId,
+        serviceData.date,
+        serviceData.description,
+        labourCost,
+        partsCost,
+        totalAmount,
+        'completed',
+        'credit',
+        serviceData.driver,
+      ]);
+
+      const serviceId = serviceResult.rows[0].id;
+
+      // Link parts to service and deduct stock
+      for (const item of partsItems) {
+        const partId   = partIds[item.name];
+        const subtotal = item.quantity * (item.selling || 0);
+        const stockQty = Math.ceil(item.quantity);
+
+        await db.query(`
+          INSERT INTO service_parts (service_id, part_id, quantity, unit_price, subtotal)
+          VALUES ($1, $2, $3, $4, $5)
+        `, [serviceId, partId, item.quantity, item.selling || 0, subtotal]);
+
+        await db.query(
+          `UPDATE parts SET stock_quantity = stock_quantity - $1 WHERE id = $2`,
+          [stockQty, partId]
+        );
+      }
+
+      console.log(`   ✅ Service created (ID: ${serviceId})`);
+      successCount++;
+    }
+
+    console.log('\n' + '='.repeat(70));
+    console.log('✅ SEEDING COMPLETE!');
+    console.log('='.repeat(70));
+    console.log(`\n📊 Summary:`);
+    console.log(`   Organization:    ${organization.name}`);
+    console.log(`   Services Deleted (cleanup): ${cleanup.servicesDeleted}`);
+    console.log(`   Parts Restored (cleanup):   ${cleanup.partsRestored}`);
+    console.log(`   Services Created: ${successCount}`);
+    console.log(`   Services Skipped: ${skippedCount}`);
+    console.log(`   Total Processed:  ${services.length}`);
+    console.log('='.repeat(70));
+
+  } catch (error) {
+    console.error('\n❌ Error:', error.message);
+    console.error(error.stack);
+  } finally {
+    await db.pool.end();
+  }
+}
+
+seedPinefrostFebMarApr2026();

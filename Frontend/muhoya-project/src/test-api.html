@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>API Test</title>
+</head>
+
+<body>
+    <h1>API Test</h1>
+    <button onclick="testAPI()">Test API</button>
+    <pre id="output"></pre>
+
+    <script>
+        async function testAPI() {
+            const output = document.getElementById('output');
+            output.textContent = 'Testing...';
+
+            try {
+                // Login first
+                const loginRes = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@muhoya.com',
+                        password: 'Admin@1234'
+                    })
+                });
+
+                const loginData = await loginRes.json();
+                const token = loginData.data.token;
+
+                output.textContent = 'Logged in! Token: ' + token.substring(0, 20) + '...\n\n';
+
+                // Test endpoints
+                const headers = {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                };
+
+                const [orgs, clients, vehicles, services] = await Promise.all([
+                    fetch('http://localhost:3000/api/organizations?limit=100', { headers }).then(r => r.json()),
+                    fetch('http://localhost:3000/api/clients?limit=100', { headers }).then(r => r.json()),
+                    fetch('http://localhost:3000/api/vehicles?limit=1000', { headers }).then(r => r.json()),
+                    fetch('http://localhost:3000/api/services?limit=1000', { headers }).then(r => r.json())
+                ]);
+
+                output.textContent += 'Organizations: ' + (orgs.data?.length || 0) + '\n';
+                output.textContent += JSON.stringify(orgs.data?.[0], null, 2) + '\n\n';
+
+                output.textContent += 'Clients: ' + (clients.data?.length || 0) + '\n';
+                output.textContent += JSON.stringify(clients.data?.[0], null, 2) + '\n\n';
+
+                output.textContent += 'Vehicles: ' + (vehicles.data?.length || 0) + '\n';
+                output.textContent += JSON.stringify(vehicles.data?.[0], null, 2) + '\n\n';
+
+                output.textContent += 'Services: ' + (services.data?.length || 0) + '\n';
+                output.textContent += JSON.stringify(services.data?.[0], null, 2) + '\n';
+
+            } catch (error) {
+                output.textContent = 'Error: ' + error.message + '\n' + error.stack;
+            }
+        }
+    </script>
+</body>
+
+</html>

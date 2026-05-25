@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Dashboard API Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            overflow-x: auto;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Dashboard API Test</h1>
+
+    <div>
+        <button onclick="testLogin()">1. Login</button>
+        <button onclick="testDashboardAPIs()">2. Test Dashboard APIs</button>
+        <button onclick="clearStorage()">Clear Storage</button>
+    </div>
+
+    <div id="output"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let token = localStorage.getItem('token');
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : '';
+            output.innerHTML += `<div class="${className}">${message}</div>`;
+        }
+
+        function logJSON(label, data) {
+            const output = document.getElementById('output');
+            output.innerHTML += `<h3>${label}</h3><pre>${JSON.stringify(data, null, 2)}</pre>`;
+        }
+
+        async function testLogin() {
+            document.getElementById('output').innerHTML = '';
+            log('🔐 Testing login...');
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@muhoya.com',
+                        password: 'Admin@1234'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.data.token) {
+                    token = data.data.token;
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    log('✅ Login successful!', 'success');
+                    logJSON('Login Response', data);
+                    log(`Token: ${token.substring(0, 30)}...`);
+                } else {
+                    log('❌ Login failed!', 'error');
+                    logJSON('Error Response', data);
+                }
+            } catch (error) {
+                log(`❌ Login error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testDashboardAPIs() {
+            document.getElementById('output').innerHTML = '';
+
+            if (!token) {
+                log('❌ No token found! Please login first.', 'error');
+                return;
+            }
+
+            log('🔍 Testing Dashboard APIs...');
+            log(`Using token: ${token.substring(0, 30)}...`);
+
+            const headers = {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+
+            try {
+                // Test Organizations
+                log('\n📊 Testing Organizations API...');
+                const orgsRes = await fetch(`${API_BASE}/organizations?limit=100`, { headers });
+                const orgsData = await orgsRes.json();
+                log(`Status: ${orgsRes.status} ${orgsRes.ok ? '✅' : '❌'}`);
+                logJSON('Organizations Response', orgsData);
+                log(`Organizations count: ${orgsData.data?.length || 0}`);
+
+                // Test Clients
+                log('\n👥 Testing Clients API...');
+                const clientsRes = await fetch(`${API_BASE}/clients?limit=100`, { headers });
+                const clientsData = await clientsRes.json();
+                log(`Status: ${clientsRes.status} ${clientsRes.ok ? '✅' : '❌'}`);
+                logJSON('Clients Response', clientsData);
+                log(`Clients count: ${clientsData.data?.length || 0}`);
+
+                // Test Vehicles
+                log('\n🚗 Testing Vehicles API...');
+                const vehiclesRes = await fetch(`${API_BASE}/vehicles?limit=1000`, { headers });
+                const vehiclesData = await vehiclesRes.json();
+                log(`Status: ${vehiclesRes.status} ${vehiclesRes.ok ? '✅' : '❌'}`);
+                logJSON('Vehicles Response', vehiclesData);
+                log(`Vehicles count: ${vehiclesData.data?.length || 0}`);
+
+                // Test Services
+                log('\n🔧 Testing Services API...');
+                const servicesRes = await fetch(`${API_BASE}/services?limit=1000`, { headers });
+                const servicesData = await servicesRes.json();
+                log(`Status: ${servicesRes.status} ${servicesRes.ok ? '✅' : '❌'}`);
+                logJSON('Services Response', servicesData);
+                log(`Services count: ${servicesData.data?.length || 0}`);
+
+                // Test Parts
+                log('\n📦 Testing Parts API...');
+                const partsRes = await fetch(`${API_BASE}/parts?limit=100`, { headers });
+                const partsData = await partsRes.json();
+                log(`Status: ${partsRes.status} ${partsRes.ok ? '✅' : '❌'}`);
+                logJSON('Parts Response', partsData);
+                log(`Parts count: ${partsData.data?.length || 0}`);
+
+                // Test Profit Analytics
+                log('\n💰 Testing Profit Analytics API...');
+                const profitRes = await fetch(`${API_BASE}/services/analytics/profit`, { headers });
+                const profitData = await profitRes.json();
+                log(`Status: ${profitRes.status} ${profitRes.ok ? '✅' : '❌'}`);
+                logJSON('Profit Analytics Response', profitData);
+
+                log('\n✅ All tests completed!', 'success');
+
+            } catch (error) {
+                log(`❌ Test error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        function clearStorage() {
+            localStorage.clear();
+            token = null;
+            log('🗑️ Storage cleared!');
+        }
+
+        // Check if already logged in
+        if (token) {
+            log(`ℹ️ Found existing token: ${token.substring(0, 30)}...`);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,63 @@
+/* Custom styles for react-datepicker with dark mode support */
+
+/* Dark mode for date picker */
+.dark .react-datepicker {
+  background-color: rgb(38, 38, 38) !important;
+  border-color: rgb(82, 82, 82) !important;
+}
+
+.dark .react-datepicker__header {
+  background-color: rgb(23, 23, 23) !important;
+  border-bottom-color: rgb(82, 82, 82) !important;
+}
+
+.dark .react-datepicker__current-month,
+.dark .react-datepicker__day-name {
+  color: rgb(245, 245, 245) !important;
+}
+
+.dark .react-datepicker__day {
+  color: rgb(212, 212, 212) !important;
+}
+
+.dark .react-datepicker__day:hover {
+  background-color: rgb(64, 64, 64) !important;
+}
+
+.dark .react-datepicker__day--selected,
+.dark .react-datepicker__day--keyboard-selected {
+  background-color: rgb(37, 99, 235) !important;
+  color: white !important;
+}
+
+.dark .react-datepicker__day--disabled {
+  color: rgb(115, 115, 115) !important;
+}
+
+.dark .react-datepicker__triangle {
+  display: none;
+}
+
+.dark .react-datepicker__navigation-icon::before {
+  border-color: rgb(212, 212, 212) !important;
+}
+
+.dark .react-datepicker__navigation:hover *::before {
+  border-color: white !important;
+}
+
+/* Light mode adjustments */
+.react-datepicker {
+  font-family: inherit;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected {
+  background-color: rgb(37, 99, 235) !important;
+}
+
+.react-datepicker__day:hover {
+  background-color: rgb(243, 244, 246);
+}
